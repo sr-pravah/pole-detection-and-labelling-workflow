@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document id="root_doc">
+<Folder><name>new_scratch_layer</name>
+  <Placemark id="new_scratch_layer.1">
+	<Style><LineStyle><color>ff0000ff</color></LineStyle><PolyStyle><fill>0</fill></PolyStyle></Style>
+      <Polygon><outerBoundaryIs><LinearRing><coordinates>82.9958845168864,25.3068106173974 83.0113444460074,25.3067355353805 83.0072510802525,25.2920934042769 83.0100393148971,25.2824919261852 82.996276114098,25.2820091502343 82.9958845168864,25.3068106173974</coordinates></LinearRing></outerBoundaryIs></Polygon>
+  </Placemark>
+</Folder>
+</Document></kml>

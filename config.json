@@ -1,0 +1,18 @@
+{
+  "db_host": "poles.cxom60eaapmu.ap-south-1.rds.amazonaws.com",
+  "db_port": 5432,
+  "db_name": "postgres",
+  "db_user": "postgres",
+  "db_password": "pravah2026",
+  "db_ssl_ca": "/home/ubuntu/certs/global-bundle.pem",
+
+  "s3_artifacts_bucket": "pravah-mapping-model-outputs-prod-in",
+  "s3_panos_bucket": "pravah-measurementlabs-mapping-prod-in",
+  "s3_prefix": "POLE_Detections_V7/",
+  "s3_train_prefix": "POLE_Train_V7/",
+
+  "clip_size": 1280,
+  "default_fov": 50.0,
+  "heading_step": 30.0,
+  "excluded_labels": ["metal street light pole"]
+}

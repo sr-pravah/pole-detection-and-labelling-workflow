@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #06060c;
+  --panel: #0c0c14;
+  --panel-border: rgba(255, 255, 255, 0.06);
+  --text: #e4e4ef;
+  --text-dim: #6b6b80;
+  --accent: #00d28c;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(0, 210, 140, 0.08), transparent 28%),
+    radial-gradient(circle at 85% 85%, rgba(0, 160, 255, 0.08), transparent 30%);
+}
+
+.glass-panel {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)),
+    rgba(10, 10, 18, 0.82);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid var(--panel-border);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.label-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.label-chip:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.premium-head {
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.premium-title {
+  font-family: var(--font-sora), system-ui, sans-serif;
+}
+
+.premium-chip {
+  border-radius: 10px;
+  padding: 5px 10px;
+}
+
+.premium-brand img {
+  filter: saturate(1.06) contrast(1.04);
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 9px !important;
+  opacity: 0.4;
+}
+
+.maplibregl-ctrl-group {
+  background: rgba(10, 10, 18, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 10px !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+.maplibregl-ctrl-group button {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.maplibregl-ctrl-icon {
+  filter: invert(0.85);
+}
+
+.scorecard-enter {
+  animation: slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scorecard-shell {
+  position: relative;
+}
+
+.scorecard-shell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(0, 210, 140, 0.8) 45%, rgba(0, 160, 255, 0.75) 100%);
+}
+
+.premium-map-controls {
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+}
+
+.premium-map-btn {
+  min-width: 62px;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+.img-thumb {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.img-thumb:hover {
+  transform: scale(1.04);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.media-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.media-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+}
+
+.media-tile-img {
+  transition: transform 0.22s ease;
+}
+
+.media-tile:hover .media-tile-img {
+  transform: scale(1.05);
+}
+
+.media-tile-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.86);
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.7));
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.media-tile:hover .media-tile-overlay {
+  opacity: 1;
+}
+
+.section-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
