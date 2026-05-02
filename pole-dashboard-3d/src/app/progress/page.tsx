@@ -78,10 +78,27 @@ interface AccuracyResponse {
 }
 
 export default function ProgressPage() {
+  const [user, setUser] = useState<{ id: string; role: string } | null>(null);
+  const [loginUser, setLoginUser] = useState("");
+  const [loginPass, setLoginPass] = useState("");
+  const [loginError, setLoginError] = useState<string | null>(null);
+
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [accuracy, setAccuracy] = useState<AccuracyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/auth/me").then(r => r.json()).then(d => setUser(d.user || null)).catch(() => setUser(null));
+  }, []);
+
+  const loginFn = async () => {
+    setLoginError(null);
+    const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: loginUser, password: loginPass }) });
+    const data = await res.json();
+    if (!res.ok) return setLoginError(data.error || "Login failed");
+    setUser(data);
+  };
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
@@ -118,10 +135,11 @@ export default function ProgressPage() {
   };
 
   useEffect(() => {
+    if (!user) return;
     load();
     const t = window.setInterval(load, 30000);
     return () => window.clearInterval(t);
-  }, []);
+  }, [user]);
 
   const txSplit = useMemo(() => {
     const map = new Map(data?.by_transformer_bucket?.map((x) => [x.bucket, x.total]) || []);
@@ -172,6 +190,21 @@ export default function ProgressPage() {
   const etaTeam30Days = etaTeam30ClockHours ? etaTeam30ClockHours / 24 : null;
   const etaTeam30Shifts = etaTeam30ClockHours ? etaTeam30ClockHours / 8 : null;
 
+  if (!user) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-[#08080f]">
+        <div className="glass-panel rounded-2xl p-6 w-[380px]" style={{ background: "rgba(15,15,25,0.85)", border: "1px solid rgba(255,255,255,0.1)" }}>
+          <h1 className="text-xl font-bold mb-1 text-cyan-300">Labelling Ops Dashboard</h1>
+          <p className="text-xs text-zinc-500 mb-4">Sign in to view progress.</p>
+          <input className="w-full mb-2 rounded-lg bg-black/30 border border-white/10 p-2 text-sm text-white" placeholder="Username" value={loginUser} onChange={(e) => setLoginUser(e.target.value)} onKeyDown={(e) => e.key === "Enter" && loginFn()} />
+          <input className="w-full mb-3 rounded-lg bg-black/30 border border-white/10 p-2 text-sm text-white" type="password" placeholder="Password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && loginFn()} />
+          <button className="w-full rounded-lg bg-cyan-600 hover:bg-cyan-500 py-2 text-sm font-semibold text-white" onClick={loginFn}>Sign In</button>
+          {loginError && <p className="text-red-400 text-xs mt-2">{loginError}</p>}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen w-screen bg-[#06070d] text-zinc-100">
       <div className="mx-auto max-w-[1500px] px-4 py-4 md:px-6 md:py-6">
@@ -197,7 +230,7 @@ export default function ProgressPage() {
                 Expert QC
               </Link>
               <Link href="/expert-v2" className="rounded-md border border-purple-500/30 bg-purple-500/15 px-3 py-1.5 text-xs text-purple-200 hover:bg-purple-500/25">
-                Expert QC V2
+                QC Testing
               </Link>
               <Link href="/admin/expert-kpi" className="rounded-md border border-rose-500/30 bg-rose-500/15 px-3 py-1.5 text-xs text-rose-200 hover:bg-rose-500/25">
                 Expert KPI

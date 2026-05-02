@@ -10,7 +10,7 @@ interface KPI {
   v2_by_expert: Array<{ expert_id: string; total: number; accepted: number; rejected: number }>;
   v1_vs_labeller: { compared: number; type_match: number; material_match: number; transformer_match: number; full_match: number };
   v1_per_labeller: Array<{ labeller_id: string; compared: number; type_match: number; material_match: number; full_match: number }>;
-  v1_vs_v2_by_expert: Array<{ expert_id: string; compared: number; type_match: number; material_match: number; full_match: number; status_match: number }>;
+  v1_vs_v2_pairs: Array<{ v1_expert: string; v2_expert: string; compared: number; type_match: number; material_match: number; full_match: number }>;
   v1_vs_v2_overall: { compared: number; type_match: number; material_match: number; full_match: number; status_match: number };
   type_confusion: Array<{ labeller_type: string; expert_type: string; count: number }>;
   v2_type_confusion: Array<{ v1_type: string; v2_type: string; count: number }>;
@@ -31,6 +31,12 @@ export default function ExpertKPIPage() {
   const [kpi, setKpi] = useState<KPI | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [user, setUser] = useState<{ id: string; role: string } | null>(null);
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "auto";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
 
   useEffect(() => {
     fetch("/api/auth/me").then(r => r.json()).then(d => {
@@ -159,11 +165,11 @@ export default function ExpertKPIPage() {
             </div>
           </div>
 
-          {/* V1 vs V2 Self-Consistency */}
+          {/* V1 vs V2 Inter-Rater Consistency */}
           <div className="rounded-xl border border-white/10 bg-white/5 p-5">
-            <h2 className="text-sm font-semibold text-cyan-300 mb-3">V1 vs V2 Self-Consistency (Intra-Rater)</h2>
+            <h2 className="text-sm font-semibold text-cyan-300 mb-3">V1 vs V2 Inter-Rater Consistency</h2>
             {Number(v2c.compared) === 0 ? (
-              <p className="text-zinc-500 text-xs">No V2 labels yet. Experts need to complete Round 2 first.</p>
+              <p className="text-zinc-500 text-xs">No V2 labels yet. Experts need to complete QC Testing first.</p>
             ) : (
               <>
                 <div className="space-y-2 text-xs mb-4">
@@ -179,23 +185,27 @@ export default function ExpertKPIPage() {
                     </div>
                   ))}
                 </div>
-                {kpi.v1_vs_v2_by_expert.length > 0 && (
-                  <table className="w-full text-[10px]">
-                    <thead><tr className="text-zinc-500 border-b border-white/10">
-                      <th className="text-left py-1">Expert</th><th className="text-right">Compared</th><th className="text-right">Type</th><th className="text-right">Material</th><th className="text-right">Full</th>
-                    </tr></thead>
-                    <tbody>
-                      {kpi.v1_vs_v2_by_expert.map((e) => (
-                        <tr key={e.expert_id} className="border-b border-white/5">
-                          <td className="py-1 font-mono">{e.expert_id}</td>
-                          <td className="text-right">{e.compared}</td>
-                          <td className="text-right">{pct(Number(e.type_match), Number(e.compared))}</td>
-                          <td className="text-right">{pct(Number(e.material_match), Number(e.compared))}</td>
-                          <td className="text-right font-semibold">{pct(Number(e.full_match), Number(e.compared))}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                {kpi.v1_vs_v2_pairs.length > 0 && (
+                  <>
+                    <h3 className="text-[10px] text-zinc-400 uppercase tracking-wide mt-4 mb-2">Per-Pair Consistency</h3>
+                    <table className="w-full text-[10px]">
+                      <thead><tr className="text-zinc-500 border-b border-white/10">
+                        <th className="text-left py-1">V1 Expert</th><th className="text-left">V2 Expert</th><th className="text-right">Compared</th><th className="text-right">Type %</th><th className="text-right">Material %</th><th className="text-right">Full %</th>
+                      </tr></thead>
+                      <tbody>
+                        {kpi.v1_vs_v2_pairs.map((p) => (
+                          <tr key={`${p.v1_expert}-${p.v2_expert}`} className="border-b border-white/5">
+                            <td className="py-1 font-mono">{p.v1_expert}</td>
+                            <td className="font-mono">{p.v2_expert}</td>
+                            <td className="text-right">{p.compared}</td>
+                            <td className="text-right">{pct(Number(p.type_match), Number(p.compared))}</td>
+                            <td className="text-right">{pct(Number(p.material_match), Number(p.compared))}</td>
+                            <td className="text-right font-semibold">{pct(Number(p.full_match), Number(p.compared))}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </>
                 )}
               </>
             )}

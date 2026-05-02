@@ -15,7 +15,7 @@ interface SaveBody {
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-  if (user.role !== "expert") return NextResponse.json({ error: "Expert access only" }, { status: 403 });
+  if (user.role !== "expert" && user.role !== "admin") return NextResponse.json({ error: "Expert access only" }, { status: 403 });
 
   const body = (await req.json()) as SaveBody;
   if (!body.pole_id || !body.status) {

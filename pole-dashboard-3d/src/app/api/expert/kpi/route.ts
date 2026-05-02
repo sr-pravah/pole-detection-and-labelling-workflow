@@ -78,22 +78,24 @@ export async function GET() {
     GROUP BY p.original_labeller_id ORDER BY compared DESC
   `);
 
-  // V1 vs V2 self-consistency (same expert, same pole)
+  // V1 vs V2 inter-rater: use pool to match V1 expert with V2 expert (may differ)
   const v1VsV2 = await pool.query(`
     SELECT
-      v1.expert_id,
+      p.expert_id_v1 AS v1_expert,
+      v2.expert_id AS v2_expert,
       count(*) AS compared,
       count(*) FILTER (WHERE v1.pole_type = v2.pole_type) AS type_match,
       count(*) FILTER (WHERE v1.pole_material = v2.pole_material) AS material_match,
-      count(*) FILTER (WHERE v1.pole_type = v2.pole_type AND v1.pole_material = v2.pole_material) AS full_match,
-      count(*) FILTER (WHERE v1.status = v2.status) AS status_match
-    FROM expert_annotations_v7 v1
-    JOIN expert_annotations_v2_v7 v2 ON v1.pole_id = v2.pole_id AND v1.expert_id = v2.expert_id
+      count(*) FILTER (WHERE v1.pole_type = v2.pole_type AND v1.pole_material = v2.pole_material) AS full_match
+    FROM expert_annotations_v2_v7 v2
+    JOIN expert_review_pool_v2_v7 p ON p.pole_id = v2.pole_id
+    JOIN expert_annotations_v7 v1 ON v1.pole_id = v2.pole_id AND v1.expert_id = p.expert_id_v1
     WHERE v1.status = 'accepted' AND v2.status = 'accepted'
-    GROUP BY v1.expert_id ORDER BY v1.expert_id
+    GROUP BY p.expert_id_v1, v2.expert_id
+    ORDER BY p.expert_id_v1, v2.expert_id
   `);
 
-  // Overall V1 vs V2 (only compare when both accepted — rejected has null type/material)
+  // Overall V1 vs V2
   const v1VsV2Overall = await pool.query(`
     SELECT
       count(*) AS compared,
@@ -101,8 +103,9 @@ export async function GET() {
       count(*) FILTER (WHERE v1.pole_material = v2.pole_material) AS material_match,
       count(*) FILTER (WHERE v1.pole_type = v2.pole_type AND v1.pole_material = v2.pole_material) AS full_match,
       count(*) FILTER (WHERE v1.status = v2.status) AS status_match
-    FROM expert_annotations_v7 v1
-    JOIN expert_annotations_v2_v7 v2 ON v1.pole_id = v2.pole_id AND v1.expert_id = v2.expert_id
+    FROM expert_annotations_v2_v7 v2
+    JOIN expert_review_pool_v2_v7 p ON p.pole_id = v2.pole_id
+    JOIN expert_annotations_v7 v1 ON v1.pole_id = v2.pole_id AND v1.expert_id = p.expert_id_v1
     WHERE v1.status = 'accepted' AND v2.status = 'accepted'
   `);
 
@@ -119,8 +122,9 @@ export async function GET() {
   // V1 vs V2 type confusion
   const v2TypeConfusion = await pool.query(`
     SELECT v1.pole_type AS v1_type, v2.pole_type AS v2_type, count(*)
-    FROM expert_annotations_v7 v1
-    JOIN expert_annotations_v2_v7 v2 ON v1.pole_id = v2.pole_id AND v1.expert_id = v2.expert_id
+    FROM expert_annotations_v2_v7 v2
+    JOIN expert_review_pool_v2_v7 p ON p.pole_id = v2.pole_id
+    JOIN expert_annotations_v7 v1 ON v1.pole_id = v2.pole_id AND v1.expert_id = p.expert_id_v1
     WHERE v1.status = 'accepted' AND v2.status = 'accepted' AND v1.pole_type != v2.pole_type
     GROUP BY v1.pole_type, v2.pole_type ORDER BY count(*) DESC
   `);
@@ -144,7 +148,7 @@ export async function GET() {
     v2_by_expert: v2ByExpert.rows,
     v1_vs_labeller: v1VsLabeller.rows[0],
     v1_per_labeller: v1PerLabeller.rows,
-    v1_vs_v2_by_expert: v1VsV2.rows,
+    v1_vs_v2_pairs: v1VsV2.rows,
     v1_vs_v2_overall: v1VsV2Overall.rows[0],
     type_confusion: typeConfusion.rows,
     v2_type_confusion: v2TypeConfusion.rows,

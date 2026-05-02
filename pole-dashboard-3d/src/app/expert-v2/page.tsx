@@ -117,7 +117,7 @@ export default function ExpertV2Page() {
     const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: loginUser, password: loginPass }) });
     const data = await res.json();
     if (!res.ok) return setError(data.error || "Login failed");
-    if (data.role !== "expert") return setError("This page is for expert accounts only.");
+    if (data.role !== "expert" && data.role !== "admin") return setError("This page is for expert or admin accounts only.");
     setUser(data);
   };
 
@@ -151,8 +151,7 @@ export default function ExpertV2Page() {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-[#08080f]">
         <div className="glass-panel rounded-2xl p-6 w-[380px]">
-          <h1 className="text-xl font-bold mb-1 text-purple-300">Expert QC Round 2</h1>
-          <p className="text-xs text-zinc-500 mb-4">Re-label poles for consistency measurement.</p>
+          <h1 className="text-xl font-bold mb-1 text-purple-300">Expert QC Testing</h1>
           <input className="w-full mb-2 rounded-lg bg-black/30 border border-white/10 p-2 text-sm" placeholder="Username" value={loginUser} onChange={(e) => setLoginUser(e.target.value)} />
           <input className="w-full mb-3 rounded-lg bg-black/30 border border-white/10 p-2 text-sm" type="password" placeholder="Password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} />
           <button className="w-full rounded-lg bg-purple-600 hover:bg-purple-500 py-2 text-sm font-semibold" onClick={login}>Sign In</button>
@@ -166,11 +165,10 @@ export default function ExpertV2Page() {
     <div className="h-screen w-screen flex flex-col bg-[#06060c] overflow-hidden">
       <div className="border-b border-purple-500/20 px-4 py-1.5 flex items-center justify-between bg-purple-950/20">
         <div className="flex items-center gap-3">
-          <div className="text-xs font-semibold text-purple-300">Expert QC Round 2</div>
+          <div className="text-xs font-semibold text-purple-300">Expert QC Testing</div>
           <div className="text-[10px] text-zinc-500">
             {reviewedCount !== null && poolTotal !== null ? `${reviewedCount} / ${poolTotal} reviewed` : "..."}
           </div>
-          <div className="text-[10px] text-purple-400/60 italic">Consistency check — same poles you labelled in Round 1</div>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-[10px] text-zinc-500">{user?.id}</span>
@@ -202,7 +200,7 @@ export default function ExpertV2Page() {
 
       <div className="flex-1 min-h-0 flex">
         <div className="flex-1 min-w-0 p-3">
-          {!bundle?.pole && <div className="text-zinc-500 text-sm p-4">No more poles in your Round 2 queue.</div>}
+          {!bundle?.pole && <div className="text-zinc-500 text-sm p-4">No more poles available for testing.</div>}
           <div className="h-full min-h-0 flex gap-2">
             <div className="flex-1 rounded-xl border border-white/10 overflow-hidden bg-black/40 relative">
               {activeClip && (
@@ -317,7 +315,7 @@ export default function ExpertV2Page() {
                 onClick={() => save("accepted")}
                 className="w-full py-3 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-base font-bold"
               >
-                Submit Round 2 Label
+                Submit Label
               </button>
 
             </div>

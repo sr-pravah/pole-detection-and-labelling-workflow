@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-  if (user.role !== "expert") return NextResponse.json({ error: "Expert access only" }, { status: 403 });
+  if (user.role !== "expert" && user.role !== "admin") return NextResponse.json({ error: "Expert access only" }, { status: 403 });
 
   const { pole_id } = await req.json();
   if (!pole_id) return NextResponse.json({ error: "pole_id required" }, { status: 400 });

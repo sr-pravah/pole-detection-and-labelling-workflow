@@ -16,6 +16,11 @@ interface GeoJSON {
 }
 
 export default function Home() {
+  const [user, setUser] = useState<{ id: string; role: string } | null>(null);
+  const [loginUser, setLoginUser] = useState("");
+  const [loginPass, setLoginPass] = useState("");
+  const [loginError, setLoginError] = useState<string | null>(null);
+
   const [geojson, setGeojson] = useState<GeoJSON | null>(null);
   const [selectedPoleId, setSelectedPoleId] = useState<string | null>(null);
   const [hiddenLabels, setHiddenLabels] = useState<Set<string>>(new Set());
@@ -23,6 +28,19 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    fetch("/api/auth/me").then(r => r.json()).then(d => setUser(d.user || null)).catch(() => setUser(null));
+  }, []);
+
+  const login = async () => {
+    setLoginError(null);
+    const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: loginUser, password: loginPass }) });
+    const data = await res.json();
+    if (!res.ok) return setLoginError(data.error || "Login failed");
+    setUser(data);
+  };
+
+  useEffect(() => {
+    if (!user) return;
     fetch("/api/poles")
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -30,7 +48,7 @@ export default function Home() {
       })
       .then((d) => { setGeojson(d); setLoading(false); })
       .catch((e) => { setError(e.message); setLoading(false); });
-  }, []);
+  }, [user]);
 
   const stats = useMemo(() => {
     if (!geojson) return [];
@@ -56,6 +74,21 @@ export default function Home() {
   }, []);
 
   const totalPoles = geojson?.features.length ?? 0;
+
+  if (!user) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-[#08080f]">
+        <div className="glass-panel rounded-2xl p-6 w-[380px]">
+          <h1 className="text-xl font-bold mb-1 text-emerald-300">Pole Detection Dashboard</h1>
+          <p className="text-xs text-zinc-500 mb-4">Sign in to access the dashboard.</p>
+          <input className="w-full mb-2 rounded-lg bg-black/30 border border-white/10 p-2 text-sm text-white" placeholder="Username" value={loginUser} onChange={(e) => setLoginUser(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} />
+          <input className="w-full mb-3 rounded-lg bg-black/30 border border-white/10 p-2 text-sm text-white" type="password" placeholder="Password" value={loginPass} onChange={(e) => setLoginPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} />
+          <button className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-500 py-2 text-sm font-semibold text-white" onClick={login}>Sign In</button>
+          {loginError && <p className="text-red-400 text-xs mt-2">{loginError}</p>}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="h-screen w-screen flex overflow-hidden">
@@ -145,7 +178,7 @@ export default function Home() {
                 href="/expert-v2"
                 className="text-[10px] uppercase tracking-[0.12em] px-2.5 py-1.5 rounded-lg border border-purple-400/25 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20"
               >
-                Expert QC V2
+                QC Testing
               </Link>
               <Link
                 href="/progress"

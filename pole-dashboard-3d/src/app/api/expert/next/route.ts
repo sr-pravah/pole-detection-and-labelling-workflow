@@ -9,7 +9,7 @@ const ASSIGN_TIMEOUT_MIN = 30;
 export async function GET() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
-  if (user.role !== "expert") return NextResponse.json({ error: "Expert access only" }, { status: 403 });
+  if (user.role !== "expert" && user.role !== "admin") return NextResponse.json({ error: "Expert access only" }, { status: 403 });
 
   const client = await pool.connect();
   try {

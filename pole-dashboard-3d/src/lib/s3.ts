@@ -5,12 +5,22 @@ import path from "path";
 
 let _cfg: Record<string, unknown> = {};
 try {
-  const p = path.resolve(__dirname, "../../../../config.json");
-  if (fs.existsSync(p)) _cfg = JSON.parse(fs.readFileSync(p, "utf8"));
+  const candidates = [
+    path.resolve(process.cwd(), "config.json"),
+    path.resolve(process.cwd(), "../config.json"),
+    path.resolve(__dirname, "../../../../config.json"),
+    "/home/ubuntu/genesis_corrected/FINAL_ML_pipeline/config.json",
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) {
+      _cfg = JSON.parse(fs.readFileSync(p, "utf8"));
+      break;
+    }
+  }
 } catch { /* defaults */ }
 
 const REGION = process.env.AWS_REGION || "ap-south-1";
-const BUCKET = process.env.S3_BUCKET || (_cfg.s3_artifacts_bucket as string);
+const BUCKET = process.env.S3_BUCKET || (_cfg.s3_artifacts_bucket as string) || "pravah-mapping-model-outputs-prod-in";
 
 const s3 = new S3Client({ region: REGION });
 

@@ -115,7 +115,7 @@ export default function ExpertPage() {
     const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: loginUser, password: loginPass }) });
     const data = await res.json();
     if (!res.ok) return setError(data.error || "Login failed");
-    if (data.role !== "expert") return setError("This page is for expert accounts only.");
+    if (data.role !== "expert" && data.role !== "admin") return setError("This page is for expert or admin accounts only.");
     setUser(data);
   };
 
