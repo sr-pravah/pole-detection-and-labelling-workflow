@@ -175,4 +175,22 @@ export async function ensureAnnotationSchema(client: PoolClient) {
     CREATE INDEX IF NOT EXISTS expert_ann_v2_v7_expert_idx
     ON expert_annotations_v2_v7 (expert_id, status);
   `);
+
+  await client.query(`
+    CREATE TABLE IF NOT EXISTS pole_spans_v7 (
+      span_id     UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      pole_a      UUID NOT NULL REFERENCES poles_deduped_v7(pole_id),
+      pole_b      UUID NOT NULL REFERENCES poles_deduped_v7(pole_id),
+      labeller_id TEXT NOT NULL,
+      distance_m  DOUBLE PRECISION,
+      geom        geometry(LineString, 4326),
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      deleted_at  TIMESTAMPTZ DEFAULT NULL,
+      CHECK (pole_a < pole_b),
+      UNIQUE (pole_a, pole_b)
+    );
+  `);
+  await client.query(`CREATE INDEX IF NOT EXISTS pole_spans_v7_a_idx    ON pole_spans_v7 (pole_a);`);
+  await client.query(`CREATE INDEX IF NOT EXISTS pole_spans_v7_b_idx    ON pole_spans_v7 (pole_b);`);
+  await client.query(`CREATE INDEX IF NOT EXISTS pole_spans_v7_geom_idx ON pole_spans_v7 USING GIST (geom);`);
 }
