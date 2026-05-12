@@ -32,7 +32,14 @@ Street-View Panos (S3)
         |
         v
   [8] Admin KPI Dashboard (expert-kpi)
+        |
+        v
+  [9] Network Stitching (/network)     -->  pole_spans_v7 (PostGIS LineString)
 ```
+
+See **`NETWORK_STITCHING.md`** and **`NETWORK_STITCHING_CONTEXT.md`** for the
+full network-stitching feature (frontend + 5 API routes + `pole_spans_v7`
+table + concurrency analysis + modification recipes).
 
 ---
 
@@ -115,6 +122,7 @@ Next.js 15 (App Router) application with Tailwind CSS. Serves the 3D map, labell
 | `/expert-v2` | `expert-v2/page.tsx` | Expert QC V2: re-label same poles for self-consistency measurement | Expert |
 | `/progress` | `progress/page.tsx` | Labelling ops dashboard: KPIs, per-labeller stats, ETA, charts | All |
 | `/admin/expert-kpi` | `admin/expert-kpi/page.tsx` | Expert KPI dashboard: V1-vs-labeller agreement, V1-vs-V2 self-consistency, confusion matrices, daily trends | Admin |
+| `/network` | `network/page.tsx` | Network Stitching: satellite map of accepted poles; click-click to create spans, click to delete. See `NETWORK_STITCHING.md`. | Labeller |
 
 ### API Routes
 
@@ -152,6 +160,18 @@ Next.js 15 (App Router) application with Tailwind CSS. Serves the 3D map, labell
 | `/api/expert-v2/next` | GET | Assigns next pole from `expert_review_pool_v2_v7` (500 stratified poles). Any expert can label any pole. |
 | `/api/expert-v2/save` | POST | Saves V2 label to `expert_annotations_v2_v7`. |
 | `/api/expert-v2/skip` | POST | Releases V2 assignment. |
+
+#### Network Stitching (`/api/network/`)
+See `NETWORK_STITCHING.md` for the full feature overview and `NETWORK_STITCHING_CONTEXT.md` for the agent handoff (file map, API contracts, concurrency model, known gaps).
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/network/poles` | GET | All accepted poles (`pole_id`, `lat`, `lon`). |
+| `/api/network/spans` | GET | All active spans with endpoint coordinates. |
+| `/api/network/span` | POST | Create a span between two accepted poles. Pair is normalized (`pole_a < pole_b`), distance is haversine, PostGIS LineString stored. Upserts on conflict. |
+| `/api/network/span` | DELETE | Hard-delete a span by pole pair. |
+| `/api/network/pole-pano` | GET | Presigned S3 URLs for clip images of a pole (headings parsed from filename). |
+| `/api/network/stats` | GET | Counters + pace/ETA: total/my spans, total km, isolated poles, spans-last-hour, secs-per-span, eta-hours. |
 
 #### Dashboard Data (`/api/poles/`)
 | Endpoint | Method | Description |
@@ -222,6 +242,12 @@ Next.js 15 (App Router) application with Tailwind CSS. Serves the 3D map, labell
 | Table | Rows | Description |
 |-------|-----:|-------------|
 | `train_data_v7` | 6,450 | Clean clips + pano_bbox + labels for model training |
+
+### Network Stitching Table
+
+| Table | Description |
+|-------|-------------|
+| `pole_spans_v7` | One row per stitched span. `pole_a UUID < pole_b UUID` (CHECK + UNIQUE pair), `distance_m` haversine, `geom geometry(LineString,4326)` PostGIS, `labeller_id`, `created_at`, `deleted_at` (currently unused — DELETE is hard). Created by `ensureAnnotationSchema()` in `pole-dashboard-3d/src/lib/annotationsSchema.ts`. Requires PostGIS. |
 
 ---
 
